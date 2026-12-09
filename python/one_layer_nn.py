@@ -31,6 +31,3 @@ print(b.grad)
 # Magnitude - how sensitive the loss is to changes in that specific parameter.
 # +ve - increasing the parameter increases the loss.
 # -ve - increasing the parameter decreases the loss.
-
-
-## IMPLEMENTING MULTILAYER NEURAL NETWORK ##
