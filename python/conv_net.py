@@ -12,19 +12,19 @@ import torch.nn.functional as F # Provides stateless functions like F.relu, F.si
 # Use transforms.Compose to build a preprocessing pipeline that converts images into tensors that a neural net can use.
 # ToTensor() converts np array to PyTorch tensor, rearranges the shape to CxHxW, scales pixel values to floats 0.0-1.0.
 # Normalize() adjusts pixel values to go from range [0,1] to [-1,1], centred around zero.
-transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))])
+# transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))])
 
-# Create dataloader which feeds the dataset to model during training. Feeds images in batches, instead of one at a time.
-# num_workers=2 uses 2 background processes to load and preprocess the images while model trains, so model doesn't have to wait.
-trainset = torchvision.datasets.MNIST(root='./data', train=True, download=True, transform=transform)
+# # Create dataloader which feeds the dataset to model during training. Feeds images in batches, instead of one at a time.
+# # num_workers=2 uses 2 background processes to load and preprocess the images while model trains, so model doesn't have to wait.
+# trainset = torchvision.datasets.MNIST(root='./data', train=True, download=True, transform=transform)
 
-trainloader = torch.utils.data.DataLoader(trainset, batch_size=64, shuffle=True, num_workers=2)
+# trainloader = torch.utils.data.DataLoader(trainset, batch_size=64, shuffle=True, num_workers=2)
 
-testset = torchvision.datasets.MNIST(root='./data', train=False, download=True, transform=transform)
+# testset = torchvision.datasets.MNIST(root='./data', train=False, download=True, transform=transform)
 
-testloader = torch.utils.data.DataLoader(testset, batch_size=64, shuffle=False, num_workers=2)
+# testloader = torch.utils.data.DataLoader(testset, batch_size=64, shuffle=False, num_workers=2)
 
-classes = ('0', '1', '2', '3', '4', '5', '6', '7', '8', '9')
+# classes = ('0', '1', '2', '3', '4', '5', '6', '7', '8', '9')
 
 
 
@@ -53,29 +53,38 @@ net = Net()
 
 
 
-## 3. Define loss function and optimizer
-criterion = nn.CrossEntropyLoss()
-optimizer = optim.SGD(net.parameters(), lr=0.001, momentum=0.9)
+if __name__ == "__main__":
+    transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Normalize((0.1307,), (0.3081,)),
+    ])
 
+    trainset = torchvision.datasets.MNIST(root="./data", train=True, download=True, transform=transform)
+    trainloader = torch.utils.data.DataLoader(trainset, batch_size=64, shuffle=True, num_workers=2)
 
-# 4. Train the neural network
-for epoch in range(2):
+    testset = torchvision.datasets.MNIST(root="./data", train=False, download=True, transform=transform)
+    testloader = torch.utils.data.DataLoader(testset, batch_size=64, shuffle=False, num_workers=2)
 
-    running_loss = 0.0
-    for i, data in enumerate(trainloader, 0):
-        inputs, labels = data
+    classes = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")
 
-        optimizer.zero_grad()
+    net = Net()
+    criterion = nn.CrossEntropyLoss()
+    optimizer = optim.SGD(net.parameters(), lr=0.001, momentum=0.9)
 
-        outputs = net(inputs)
-        loss = criterion(outputs, labels)
-        loss.backward()
-        optimizer.step()
+    for epoch in range(2):
+        running_loss = 0.0
+        for i, data in enumerate(trainloader, 0):
+            inputs, labels = data
 
-        running_loss += loss.item()
-        if i % 100 == 99:
-            print('[%d, %5d] loss: %.3f' %
-                  (epoch + 1, i + 1, running_loss / 2000))
-            running_loss = 0.0
+            optimizer.zero_grad()
+            outputs = net(inputs)
+            loss = criterion(outputs, labels)
+            loss.backward()
+            optimizer.step()
 
-print('Finished Training')
+            running_loss += loss.item()
+            if i % 100 == 99:
+                print("[%d, %5d] loss: %.3f" % (epoch + 1, i + 1, running_loss / 2000))
+                running_loss = 0.0
+
+    print("Finished Training")
