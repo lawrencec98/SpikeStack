@@ -12,6 +12,7 @@ from conv_net import Net
 
 from torchvision.models.detection import fasterrcnn_resnet50_fpn
 
+device = torch.device('cpu')
 
 transform = T.Compose([
     T.Resize((256, 256)),
@@ -45,49 +46,36 @@ def detection_collate_fn(batch):
 
 
 rgb_dataset = FREDDataset(
-    split="toy",
+    split="train",
     dataset_path="FRED/",
-    class_to_id={"drone": 0},
+    class_to_id={"drone": 1},
     modality="rgb",
 )
 
 event_dataset = FREDDataset(
-    split="toy",
+    split="train",
     dataset_path="FRED/",
-    class_to_id={"drone": 0},
+    class_to_id={"drone": 1},
     modality="event",
 )
 
 
-rgbloader = DataLoader(rgb_dataset, batch_size=64, shuffle=False, collate_fn=detection_collate_fn, num_workers=2)
+rgbloader = DataLoader(rgb_dataset, batch_size=32, shuffle=False, collate_fn=detection_collate_fn, num_workers=2)
 
-eventloader = DataLoader(event_dataset, batch_size=64, shuffle=False, collate_fn=detection_collate_fn, num_workers=2)
+eventloader = DataLoader(event_dataset, batch_size=32, shuffle=False, collate_fn=detection_collate_fn, num_workers=2)
 
 
 # 2 classes: 0 = background, 1 = drone
-net = fasterrcnn_resnet50_fpn(num_classes=2) 
+net = fasterrcnn_resnet50_fpn(weights=None, weights_backbone=None, num_classes=2).to(device)
 optimizer = optim.SGD(net.parameters(), lr=0.001, momentum=0.9)
 
-
-# # Train the neural network
-# for epoch in range(2):
-
-#     running_loss = 0.0
-#     for i, data in enumerate(eventloader, 0):
-#         inputs, labels = data
-
-#         optimizer.zero_grad()
-
-#         loss_dict = net(inputs, targets)
-
-
-device = torch.device('cpu')
 
 net.train()
 
 for epoch in range(2):
     running_loss = 0.0
     for i, data in enumerate(eventloader, 0):
+        print("Enumerate")
         inputs, labels = data 
 
         # Explicitly keep/push everything to the CPU
@@ -104,6 +92,7 @@ for epoch in range(2):
         optimizer.step()
 
         running_loss += losses.item()
+        print(running_loss)
         if i % 100 == 99:
             print('[%d, %5d] loss: %.3f' % (epoch + 1, i + 1, running_loss / 100))
             running_loss = 0.0

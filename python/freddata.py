@@ -23,9 +23,15 @@ def get_split_paths(dataset_path, split):
     for folder in tqdm(video_folders):
         rgb_paths = natsorted(glob(f'{folder}/RGB/*.jpg'))
         event_paths = natsorted(glob(f'{folder}/Event/Frames/*.png'))
+        n = min(len(rgb_paths), len(event_paths))
+        if len(rgb_paths) != len(event_paths):
+            print(
+                f"Warning: {folder} has {len(rgb_paths)} RGB and {len(event_paths)} "
+                f"Event frames; truncating both to {n}."
+            )
         rgb_frame_paths.extend(rgb_paths)
-        event_frame_paths.extend(event_paths)
-        frame_index_in_video.extend(list(range(len(rgb_paths))))
+        event_frame_paths.extend(event_paths[:n])
+        frame_index_in_video.extend(list(range(n)))
 
     if is_toy:
         rgb_frame_paths = rgb_frame_paths[:440]
