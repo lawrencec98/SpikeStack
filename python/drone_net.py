@@ -71,9 +71,9 @@ event_dataset = FREDDataset(
 )
 
 
-rgbloader = DataLoader(rgb_dataset, batch_size=2, shuffle=False, collate_fn=detection_collate_fn, num_workers=2)
+rgbloader = DataLoader(rgb_dataset, batch_size=4, shuffle=True, collate_fn=detection_collate_fn, num_workers=2)
 
-eventloader = DataLoader(event_dataset, batch_size=2, shuffle=False, collate_fn=detection_collate_fn, num_workers=2)
+eventloader = DataLoader(event_dataset, batch_size=4, shuffle=True, collate_fn=detection_collate_fn, num_workers=2)
 
 
 # 2 classes: 0 = background, 1 = drone
@@ -88,7 +88,7 @@ net = fasterrcnn_resnet50_fpn(
 optimizer = optim.SGD(net.parameters(), lr=0.001, momentum=0.9, weight_decay=1e-4)
 
 net.train()
-for epoch in range(2):
+for epoch in range(4):
     running_loss = 0.0
     valid_steps = 0
 
@@ -115,3 +115,70 @@ for epoch in range(2):
             print(f"[{epoch + 1}, {i + 1:5d}] avg loss: {running_loss / valid_steps:.4f}")
             running_loss = 0.0
             valid_steps = 0
+
+
+
+'''
+Some benchmarks
+
+With batchsize=2, Shuffle=False
+[1,   100] avg loss: 0.5957
+[1,   200] avg loss: 0.2813
+[1,   300] avg loss: 0.4571
+[1,   400] avg loss: 0.2602
+[1,   500] avg loss: 0.2524
+[1,   600] avg loss: 0.1931
+[1,   700] avg loss: 0.1466
+[1,   800] avg loss: 0.1487
+[1,   900] avg loss: 0.2452
+[1,  1000] avg loss: 0.1903
+[1,  1100] avg loss: 0.1790
+[2,   100] avg loss: 0.1292
+[2,   200] avg loss: 0.1989
+[2,   300] avg loss: 0.5368
+[2,   400] avg loss: 0.2065
+[2,   500] avg loss: 0.1755
+[2,   600] avg loss: 0.1605
+[2,   700] avg loss: 0.1300
+[2,   800] avg loss: 0.1186
+[2,   900] avg loss: 0.1901
+[2,  1000] avg loss: 0.1576
+[2,  1100] avg loss: 0.1539
+
+
+batchsize=4, Shuffle=True
+[1,   100] avg loss: 0.6676
+[1,   200] avg loss: 0.2858
+[1,   300] avg loss: 0.2440
+[1,   400] avg loss: 0.2078
+[1,   500] avg loss: 0.2056
+[2,   100] avg loss: 0.1789
+[2,   200] avg loss: 0.1688
+[2,   300] avg loss: 0.1582
+[2,   400] avg loss: 0.1773
+[2,   500] avg loss: 0.1649
+
+
+#epochs from 2 to 4
+[1,   100] avg loss: 0.7103
+[1,   200] avg loss: 0.2779
+[1,   300] avg loss: 0.2423
+[1,   400] avg loss: 0.2175
+[1,   500] avg loss: 0.2092
+[2,   100] avg loss: 0.1921
+[2,   200] avg loss: 0.1754
+[2,   300] avg loss: 0.1655
+[2,   400] avg loss: 0.1615
+[2,   500] avg loss: 0.1620
+[3,   100] avg loss: 0.1560
+[3,   200] avg loss: 0.1427
+[3,   300] avg loss: 0.1391
+[3,   400] avg loss: 0.1353
+[3,   500] avg loss: 0.1391
+[4,   100] avg loss: 0.1290
+[4,   200] avg loss: 0.1339
+[4,   300] avg loss: 0.1326
+[4,   400] avg loss: 0.1397
+[4,   500] avg loss: 0.1262
+
+'''
