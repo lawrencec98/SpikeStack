@@ -1,0 +1,6 @@
+train: FRED/train
+val: FRED/test
+
+names:
+  0: background
+  1: drone
