@@ -1,10 +1,5 @@
 import torch
-from torch.utils.data import DataLoader
-
 from ultralytics import YOLO
-from ultralytics.models.yolo.detect import DetectionTrainer
-
-from freddata import FREDDataset
 
 
 # Collate function that will be used by custom dataloader
@@ -23,31 +18,17 @@ def custom_collate_fn(batch):
     }
 
 
-event_dataset = FREDDataset(
-    split="train",
-    dataset_path="FRED/",
-    class_to_id={"drone": 1},
-    modality="event",
-)
-
-eventloader = DataLoader(event_dataset, batch_size=4, shuffle=True, collate_fn=custom_collate_fn, num_workers=2)
+## FOR TRAINING
+# model = YOLO("yolo26x.pt")
+# model.train(data="fred_yolo/fred.yaml", epochs=2, imgsz=640, batch=1, workers=2, amp=True)
 
 
-class CustomDataTrainer(DetectionTrainer):
-    def get_dataloader(self, dataset_path, batch_size=16, rank=0, mode="train"):
-        return DataLoader(
-            event_dataset,
-            batch_size=4,
-            shuffle=True,
-            num_workers=2,
-            collate_fn=custom_collate_fn,
-        )
-
-
-model = YOLO("yolo26x.pt")
+## FOR INFERENCE
+model = YOLO("/home/lawrence/repos/SpikeStack/runs/detect/train-12/weights/best.pt")
+results = model.predict(source="fred_yolo/images/train", save=True)
 
 # When training the YOLO model,
 # we want to use the DataLoader we are familiar with, but ultralytics YOLO
 # doesn't directly support this by default. So we need to override the
 # DetectionTrainer inside the YOLO model.
-model.train(trainer=CustomDataTrainer, data="yolo_data.yaml", epochs=2) 
+# model.train(trainer=CustomDataTrainer, data="yolo_data.yaml", epochs=2) 
