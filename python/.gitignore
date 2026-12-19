@@ -1,2 +1,6 @@
 __pycache__/
-FRED/
+FREDDataset/
+fred_yolo/
+
+yolo26n.pt
+yolo26x.pt
