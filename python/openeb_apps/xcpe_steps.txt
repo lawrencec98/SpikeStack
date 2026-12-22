@@ -1,0 +1,19 @@
+Steps for getting set up with an IDS XCP-E event camera.
+
+1. Build openeb from source using instructions in the openeb repository.
+2. Download and set up IDS HAL plugin for XCP-E:
+
+wget https://en.ids-imaging.com/files/downloads/ueye-evs/software/linux/520/ubuntu2404/ueye-evs_5.0.0.4_amd64.deb
+
+dpkg-deb -x ./ueye-evs_5.0.0.4_amd64.deb ./ids
+
+# udev rules + user group so you can open the camera without root
+sudo ./ids/usr/lib/ids/ueye_evs/scripts/add_udev_rules.sh
+sudo ./ids/usr/lib/ids/ueye_evs/scripts/add_ueye_evs_users_group.sh
+
+# copy the HAL camera plugin into place
+sudo mkdir -p /usr/lib/ids/ueye_evs/hal/plugins
+sudo cp ./ids/usr/lib/ids/ueye_evs/hal/plugins/lib*.so /usr/lib/ids/ueye_evs/hal/plugins/
+
+# add the following to ~/.bashrc
+export MV_HAL_PLUGIN_PATH=/usr/lib/ids/ueye_evs/hal/plugins${MV_HAL_PLUGIN_PATH:+:$MV_HAL_PLUGIN_PATH}
